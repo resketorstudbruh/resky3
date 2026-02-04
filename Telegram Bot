@@ -1,0 +1,63 @@
+import random
+import openai
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+
+# ================= CONFIG =================
+TELEGRAM_BOT_TOKEN = "Confidential"
+OPENAI_API_KEY = "Confidential"
+
+openai.api_key = Confidential
+
+# Random prompts list
+PROMPTS = [
+    "a cyberpunk city at night, neon lights, ultra realistic",
+    "a futuristic military base in the desert, cinematic",
+    "a cute robot reading a book, digital art",
+    "a fantasy dragon flying over mountains, epic",
+    "a space astronaut standing on Mars, photorealistic",
+    "a medieval knight in golden armor, ultra detailed",
+    "a glowing sci-fi tank in a war zone",
+    "a surreal dream world with floating islands"
+]
+
+# ================= COMMANDS =================
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "👋 Welcome!\n\nUse /randomimage to generate a random AI image 🎨"
+    )
+
+async def random_image(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    prompt = random.choice(PROMPTS)
+
+    await update.message.reply_text("🎨 Generating image... please wait")
+
+    try:
+        response = openai.Image.create(
+            prompt=prompt,
+            n=1,
+            size="1024x1024"
+        )
+
+        image_url = response["data"][0]["url"]
+
+        await update.message.reply_photo(
+            photo=image_url,
+            caption=f"🖼 Prompt used:\n{prompt}"
+        )
+
+    except Exception as e:
+        await update.message.reply_text(f"❌ Error: {e}")
+
+# ================= MAIN =================
+def main():
+    app = ApplicationBuilder().token(TELEGRAM_BOT_TOKEN).build()
+
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("randomimage", random_image))
+
+    print("🤖 Bot is running...")
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
